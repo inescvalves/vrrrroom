@@ -12,7 +12,7 @@ public class SpeechRecognitionTest : MonoBehaviour
     public CSVLogger trialManager;
 
     [Header("Hugging Face")]
-    [SerializeField] private string hfApiKey = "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";
+    [SerializeField] private string hfApiKey = "";
     private const string ModelUrl = "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3";
 
     [Header("Recording Settings")]
