@@ -61,7 +61,7 @@ public class CSVLogger : MonoBehaviour
     [SerializeField] private ImageEffectsController imageEffectsController;
 
 
-    private (float,float) delta;
+    private (float, float) delta;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -76,7 +76,7 @@ public class CSVLogger : MonoBehaviour
 
         if (SceneManager.GetActiveScene().name == "VRRRRoom Training")
         {
-            userID = UnityEngine.Random.Range(7, 1000).ToString();
+            userID = UnityEngine.Random.Range(7, 100000).ToString();  //random UserID from 7
             PlayerPrefs.SetString("UserID", userID);
             PlayerPrefs.Save();
         }
@@ -131,7 +131,7 @@ public class CSVLogger : MonoBehaviour
         string folderPath = Path.Combine(Application.dataPath, "..", "CSVLoggers");
         folderPath = Path.GetFullPath(folderPath); // normalize slashes
 #endif
-    
+
 
         if (!Directory.Exists(folderPath))
             Directory.CreateDirectory(folderPath);
@@ -159,8 +159,11 @@ public class CSVLogger : MonoBehaviour
     // Appends one data row to the CSV.
     private void WriteRow()
     {
-        
-        if (imagesRxRayParent.activeSelf == true && pause.activeSelf == false) {
+        // Do NOT log gaze while the distance calibration is up (first image).
+        if (uiManager != null && uiManager.isCalibrating) return;
+
+        if (imagesRxRayParent.activeSelf == true && pause.activeSelf == false)
+        {
             RectTransform rt = eyeGaze.GetComponent<RectTransform>();
 
             // ISO-8601 wall-clock time + Unity session time
@@ -202,7 +205,7 @@ public class CSVLogger : MonoBehaviour
 
 
         }
-    
+
     }
 
     private string GetActiveImageName()
@@ -239,7 +242,7 @@ public class CSVLogger : MonoBehaviour
 
                 return child.gameObject.name;
             }
-           
+
         }
 
         return "None";
