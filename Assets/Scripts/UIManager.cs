@@ -26,6 +26,9 @@ public class UIManager : MonoBehaviour
     public GameObject ellipsesLegend;
     public EyeTrackingDisc eyeTrackingDisc;
     public GazeHeatmap gazeHeatmap;
+    public SpeechRecognitionTestAnalysisPhase speechRecognition;
+    public LesionOverviewPanel lesionOverview;   // lesion overview between annotation and next image
+    public CSVLogger trialManager;               // for the userID
 
     [Header("RX-Ray — drag the 'Images' GameObject here")]
     public Transform rxRayImagesParent;
@@ -66,12 +69,17 @@ public class UIManager : MonoBehaviour
     public GameObject eyeCalibrationCanvas;
     public GameObject headCalibrationCanvas;
 
+    [Tooltip("Overview Instruction GameObject (holds all its content). Forwarded to the LesionOverviewPanel, " +
+             "shown only on the distance-calibration image and after 'Detecting…'.")]
+    public GameObject overviewInstruction;
+
     private GameObject[] panels;
     private int currentIndex = 0;
     private bool isTransitioning = false;
 
     // RX-Ray image cycling
     private List<GameObject> shuffledImages = new List<GameObject>();
+    private Dictionary<GameObject, Sprite> _originalSprites = new Dictionary<GameObject, Sprite>();  // unpainted CXR
     private int currentImageIndex = 0;
     private bool isOnRxRayScreen = false;
     private bool isOnPauseScreen = false;
@@ -79,6 +87,16 @@ public class UIManager : MonoBehaviour
     private int imagesShownSinceLastPause = 0;
     private bool isOnAnalysisConfirmationScreen = false;
     public bool isOnEllipseScreen = false;
+    public bool isOnLesionOverviewScreen = false;   // lesion overview screen is up
+    [Tooltip("ON = show the lesion overview panel between annotation and the next image. " +
+             "OFF = skip it and go straight to the next image's analysis.")]
+    public bool showLesionOverview = true;
+    public bool isCalibrating = false;              // distance calibration up -> do NOT log gaze
+    private bool _distanceCalReady = false;         // require a right-button RELEASE before confirming distance
+
+    // true on either confirmation screen -> do NOT log gaze
+    public bool IsOnConfirmation => isOnConfirmationScreen || isOnAnalysisConfirmationScreen;
+    private bool isOnCalibrationImage = false;      // the first image (distance-calib image): show instruction texts
 
     public bool training;
 
@@ -157,6 +175,23 @@ public class UIManager : MonoBehaviour
         TickAnalysisTimer();
         if (isTransitioning) return;   // the timer may have just fired and started a transition
 
+        // The eye-tracking disc (the "Circle") is active ONLY while looking at the red balls
+        // (eye calibration) or during the analysis phase; hidden everywhere else (distance
+        // calibration, ellipses, confirmations, overview, pause, menus). The disc itself
+        // handles the per-frame visibility (raycast); we only gate the phase here.
+        if (eyeTrackingDisc != null)
+        {
+            bool discActive =
+                isOnRxRayScreen && !isOnEllipseScreen && !isCalibrating
+                && !isOnConfirmationScreen && !isOnAnalysisConfirmationScreen
+                && !isOnPauseScreen && !isOnLesionOverviewScreen
+                && !isOnEyeCalibrationStartScreen && !isOnEyeCalibrationEndScreen;
+            // during eye calibration the gaze is on the red balls, not the CXR image,
+            // so let the disc follow any surface it hits.
+            eyeTrackingDisc.followAnySurface = discActive && eyeCalibration != null && !eyeCalibration.finished;
+            eyeTrackingDisc.SetActive(discActive);
+        }
+
         bool rightPressed = Mouse.current.rightButton.wasPressedThisFrame;
         bool leftPressed = Mouse.current.leftButton.wasPressedThisFrame;
 
@@ -188,11 +223,37 @@ public class UIManager : MonoBehaviour
             {
                 isOnEyeCalibrationEndScreen = false;
                 eyeCalibrationEndText.SetActive(false);
-                firstImageDone = true;               // from now on, analysis text is allowed
                 EndAnalysisTimer(false);
-                ShowNextImage();                     // advance to image 2 (distance calib + analysis)
+                EnterDistanceCalibration();          // eye cal done -> distance cal (no gaze logging)
             }
             return;                                  // block everything else while end text is up
+        }
+
+        // Distance-calibration phase: HeadCalibrationManager handles the head-move + click.
+        // Block the analysis/ellipse handling and keep the distance instruction up.
+        if (isCalibrating)
+        {
+            if (training)
+            {
+                if (headCalibrationText) headCalibrationText.SetActive(true);
+                if (analysisText) analysisText.SetActive(false);
+                if (diagnosisText) diagnosisText.SetActive(false);
+            }
+            // LEFT measures the distance (HeadCalibrationManager) and stays here;
+            // RIGHT confirms and moves on to the analysis phase — but only after the
+            // right button has been RELEASED once, so the click that opened this phase
+            // can't carry straight through into the analysis.
+            if (!Mouse.current.rightButton.isPressed) _distanceCalReady = true;
+            if (_distanceCalReady && rightPressed) FinishDistanceCalibration();
+            return;
+        }
+
+        // Lesion overview between the annotation confirmation and the next image.
+        if (isOnLesionOverviewScreen)
+        {
+            if (rightPressed) lesionOverview.HandleRightButton();
+            else if (leftPressed) lesionOverview.HandleLeftButton();
+            return;                                  // block everything else while the overview is up
         }
 
         // Block right-click while eye calibration is still running
@@ -210,7 +271,12 @@ public class UIManager : MonoBehaviour
                 analysisText.SetActive(false);
                 headCalibrationText.SetActive(false);
             }
-            if (rightPressed) { isOnEllipseScreen = false; ConfirmNextImage(); }
+            if (rightPressed)
+            {
+                isOnEllipseScreen = false;
+                if (showLesionOverview) ShowLesionOverview();   // overview panel
+                else ConfirmNextImage();                        // skip -> next image's analysis
+            }
             else if (leftPressed) StartCoroutine(GoBackToEllipseRoutine());
         }
         else if (isOnAnalysisConfirmationScreen)
@@ -228,7 +294,7 @@ public class UIManager : MonoBehaviour
         {
             if (training)
             {
-                diagnosisText.SetActive(true);
+                diagnosisText.SetActive(isOnCalibrationImage);   // annotation instruction only on the calib image
                 analysisText.SetActive(false);
                 headCalibrationText.SetActive(false);
             }
@@ -263,26 +329,9 @@ public class UIManager : MonoBehaviour
 
             if (training)
             {
-                // Analysis text only from image 2 onward (image 1 is the calibration image).
-                if (firstImageDone && !eyeCalibrationCanvas.activeSelf)
-                {
-                    if (headCalibrationCanvas.activeSelf)
-                    {
-                        headCalibrationText.SetActive(true);
-                        analysisText.SetActive(false);
-                    }
-                    else
-                    {
-                        headCalibrationText.SetActive(false);
-                        analysisText.SetActive(true);
-                    }
-                }
-                else
-                {
-                    // Image 1 (calibration): no analysis/head text.
-                    analysisText.SetActive(false);
-                    headCalibrationText.SetActive(false);
-                }
+                // "Analysis Instruction" only on the distance-calibration image.
+                analysisText.SetActive(isOnCalibrationImage && !eyeCalibrationCanvas.activeSelf);
+                headCalibrationText.SetActive(false);   // head text belongs to the distance phase only
                 diagnosisText.SetActive(false);
             }
 
@@ -393,6 +442,7 @@ public class UIManager : MonoBehaviour
 
         eyeTrackingDisc?.SetActive(false);
         gazeHeatmap?.SetVisible(false);
+        speechRecognition?.StopRecording();
         isOnEllipseScreen = true;
         isOnRxRayScreen = true;
 
@@ -470,6 +520,19 @@ public class UIManager : MonoBehaviour
         RefreshCurrentImagePosition();
     }
 
+    /// <summary>Place any transform in front of the head at 'distance', facing the user,
+    /// preserving its current height — same alignment as the RX-Ray / ellipse canvas.</summary>
+    private void PlaceInFrontOfHead(Transform t, float distance)
+    {
+        if (t == null || mainCamera == null) return;
+        Transform cam = mainCamera.transform;
+        Vector3 fwdFlat = new Vector3(cam.forward.x, 0f, cam.forward.z).normalized;
+        Vector3 target = cam.position + fwdFlat * distance;
+        target.y = t.position.y;                                   // keep vertical offset
+        t.position = target;
+        t.rotation = Quaternion.LookRotation(fwdFlat, Vector3.up); // face the user
+    }
+
     // -------------------------------------------------------
     // Screen Navigation
     // -------------------------------------------------------
@@ -500,6 +563,23 @@ public class UIManager : MonoBehaviour
     // RX-Ray Image Cycling
     // -------------------------------------------------------
 
+    private string CurrentImageName() =>
+        (currentImageIndex < shuffledImages.Count && shuffledImages[currentImageIndex] != null)
+            ? shuffledImages[currentImageIndex].name : "unknown";
+
+    // Capture the current image's ORIGINAL (unpainted) sprite the first time its
+    // analysis starts. The images load their sprite only at analysis time, so we
+    // can't capture at setup (it would be null -> white box in the overview). The
+    // ContainsKey guard keeps the FIRST capture, before the VR painter replaces it.
+    private void CaptureOriginalSprite()
+    {
+        if (currentImageIndex >= shuffledImages.Count) return;
+        var go = shuffledImages[currentImageIndex];
+        if (go == null || _originalSprites.ContainsKey(go)) return;
+        var sr = go.GetComponent<SpriteRenderer>();
+        if (sr != null && sr.sprite != null) _originalSprites[go] = sr.sprite;
+    }
+
     private void SetupRxRayImages()
     {
         shuffledImages.Clear();
@@ -512,6 +592,10 @@ public class UIManager : MonoBehaviour
 
         foreach (Transform child in rxRayImagesParent)
             shuffledImages.Add(child.gameObject);
+
+        // originals are captured lazily at analysis start (CaptureOriginalSprite),
+        // because the images may load their sprite only then.
+        _originalSprites.Clear();
 
         if (training == false)
         {
@@ -552,6 +636,65 @@ public class UIManager : MonoBehaviour
             StartCoroutine(FadeToAnalysisConfirmation());  // all others: normal flow
     }
 
+    // Eye calibration (first image) is done -> run the distance calibration NEXT,
+    // without recording gaze. Your existing distance-calibration code shows its
+    // canvas and handles forward/backward; just call FinishDistanceCalibration()
+    // from its confirm (right-click on the results screen).
+    public void EnterDistanceCalibration()
+    {
+        isCalibrating = true;                 // CSVLogger stops logging gaze here
+        _distanceCalReady = false;            // must release the right button before confirming
+        isOnRxRayScreen = false;              // not the analysis phase yet
+        isOnEllipseScreen = false;
+        eyeTrackingDisc?.SetActive(false);
+        gazeHeatmap?.SetVisible(false);
+
+        // keep the X-ray image visible so distance is set against the real image.
+        // the eye-calibration image is shuffledImages[currentImageIndex]; the distance/
+        // analysis image (996bc...) is the NEXT one.
+        rxRayImageCanvas.SetActive(true);
+        if (currentImageIndex < shuffledImages.Count && shuffledImages[currentImageIndex] != null)
+            shuffledImages[currentImageIndex].SetActive(false);     // hide the eye-cal image
+        int calibImg = currentImageIndex + 1;
+        if (calibImg < shuffledImages.Count && shuffledImages[calibImg] != null)
+        {
+            shuffledImages[calibImg].SetActive(true);
+            GetOrAddCanvasGroup(shuffledImages[calibImg]).alpha = 1f;
+        }
+        if (calibrationManager != null)
+            UpdateRxRayCanvasZ(calibrationManager.distanceFromHead);
+
+        // instruction text: "Head calibration instruction" ON during distance calibration
+        // (the Head Calibration Canvas itself is managed on your side)
+        if (headCalibrationText) headCalibrationText.SetActive(true);
+        if (analysisText) analysisText.SetActive(false);
+        if (diagnosisText) diagnosisText.SetActive(false);
+
+        // start the distance-collection system (HeadCalibrationManager measures on a
+        // left-click while isCalibrating; see its Update).
+        if (startCalibrationCanvas) startCalibrationCanvas.SetActive(true);
+        if (HeadCalibrationManager.Instance != null)
+            HeadCalibrationManager.Instance.OnStartCalibrationEnabled();
+    }
+
+    // Call this from YOUR distance-calibration confirm. Resumes gaze logging and
+    // starts the analysis of the same first image (ellipses follow, as usual).
+    public void FinishDistanceCalibration()
+    {
+        isCalibrating = false;                // gaze logging resumes
+        firstImageDone = true;                // analysis text allowed from now on
+        isOnCalibrationImage = true;          // instruction texts (analysis/annotation) only on this image
+
+        if (headCalibrationText) headCalibrationText.SetActive(false);
+        if (startCalibrationCanvas) startCalibrationCanvas.SetActive(false);   // close distance-collection UI
+        if (calibrationManager != null)
+        {
+            UpdateRxRayCanvasZ(calibrationManager.distanceFromHead);
+            newZ = calibrationManager.distanceFromHead;
+        }
+        ShowNextImage();                      // starts the first analysis image -> ellipses flow
+    }
+
     // Fade out the current image and show the confirmation screen.
     private IEnumerator FadeToConfirmation()
     {
@@ -582,6 +725,7 @@ public class UIManager : MonoBehaviour
         isTransitioning = true;
         isOnRxRayScreen = false;
         PauseAnalysisTimer();
+        speechRecognition?.PauseRecording();
         SetEllipsesLegend(isOnEllipseScreen);
         gazeHeatmap?.SetVisible(false);
         CanvasGroup currentCG = GetOrAddCanvasGroup(shuffledImages[currentImageIndex]);
@@ -637,6 +781,7 @@ public class UIManager : MonoBehaviour
 
         currentImageIndex++;
         imagesShownSinceLastPause++;
+        isOnCalibrationImage = true;             // this is the distance-calibration image (996bc): show instruction texts
 
         // All images shown -> go to Trial Results
         if (currentImageIndex >= shuffledImages.Count)
@@ -676,7 +821,9 @@ public class UIManager : MonoBehaviour
 
         Debug.Log($"RX-Ray (training): Showing image {currentImageIndex + 1} of {shuffledImages.Count}");
         isOnRxRayScreen = true;
+        CaptureOriginalSprite();            // clean CXR for the overview, before painting
         StartAnalysisTimer();               // fresh 2 minutes for the new image
+        speechRecognition?.StartRecording(CurrentImageName());
         isTransitioning = false;
     }
 
@@ -698,6 +845,7 @@ public class UIManager : MonoBehaviour
 
         currentImageIndex++;
         imagesShownSinceLastPause++;
+        isOnCalibrationImage = false;            // past the calibration image -> no more instruction texts
 
         // All images shown -> go to Trial Results
         if (currentImageIndex >= shuffledImages.Count)
@@ -740,7 +888,68 @@ public class UIManager : MonoBehaviour
         eyeTrackingDisc?.SetActive(true);
         gazeHeatmap?.SetVisible(true);
         SetEllipsesLegend(false);
+        CaptureOriginalSprite();            // clean CXR for the overview, before painting
         StartAnalysisTimer();               // fresh 2 minutes for the new image
+        speechRecognition?.StartRecording(CurrentImageName());
+        isTransitioning = false;
+    }
+
+    // -------------------------------------------------------
+    // Lesion Overview (between annotation confirmation and next image)
+    // -------------------------------------------------------
+
+    private void ShowLesionOverview()
+    {
+        if (lesionOverview == null) { ConfirmNextImage(); return; }   // safety: no panel -> old behaviour
+        StartCoroutine(ShowLesionOverviewRoutine());
+    }
+
+    private IEnumerator ShowLesionOverviewRoutine()
+    {
+        isTransitioning = true;
+        isOnConfirmationScreen = false;
+
+        // Fade out the confirmation screen
+        if (nextImageConfirmation.activeSelf)
+        {
+            CanvasGroup confirmCG = GetOrAddCanvasGroup(nextImageConfirmation);
+            yield return StartCoroutine(Fade(confirmCG, 1f, 0f));
+            nextImageConfirmation.SetActive(false);
+        }
+
+        // "Continue" (right on the last lesion) -> advance to the next image's analysis
+        lesionOverview.onContinue.RemoveAllListeners();
+        lesionOverview.onContinue.AddListener(() =>
+        {
+            isOnLesionOverviewScreen = false;
+            speechRecognition?.StopOverviewRecording();   // save overview audio -> OverviewResults/
+            ConfirmNextImage();
+        });
+
+        // Overview for the image just annotated (current index, BEFORE the increment).
+        // Use the ORIGINAL (unpainted) sprite captured at setup, not the painted one.
+        Sprite sprite = null;
+        if (currentImageIndex < shuffledImages.Count && shuffledImages[currentImageIndex] != null)
+        {
+            var go = shuffledImages[currentImageIndex];
+            if (!_originalSprites.TryGetValue(go, out sprite))
+            {
+                var sr = go.GetComponent<SpriteRenderer>();
+                if (sr != null) sprite = sr.sprite;
+            }
+        }
+        string userID = trialManager != null ? trialManager.userID : "unknown";
+
+        // Align the overview canvas in front of the head, like the ellipse annotation.
+        float dist = calibrationManager != null ? calibrationManager.distanceFromHead : newZ;
+        PlaceInFrontOfHead(lesionOverview.transform, dist);
+
+        isOnLesionOverviewScreen = true;
+        speechRecognition?.StartOverviewRecording(CurrentImageName());   // record overview audio
+        if (overviewInstruction != null)
+            lesionOverview.overviewInstructions = new[] { overviewInstruction };   // manage it from here
+        lesionOverview.Show(userID, CurrentImageName(), sprite, training && isOnCalibrationImage);
+
         isTransitioning = false;
     }
 
@@ -752,6 +961,8 @@ public class UIManager : MonoBehaviour
 
     private IEnumerator GoBackToPrevImageRoutine()
     {
+        if (isOnEllipseScreen) speechRecognition?.StopRecording();   // continuing into ellipse of this image
+        else speechRecognition?.ResumeRecording();                   // back to analysis of the same image
         eyeTrackingDisc?.SetActive(!isOnEllipseScreen);
         gazeHeatmap?.SetVisible(!isOnEllipseScreen);
         SetEllipsesLegend(isOnEllipseScreen);
@@ -812,7 +1023,9 @@ public class UIManager : MonoBehaviour
 
         Debug.Log($"RX-Ray: Resumed, showing image {currentImageIndex + 1} of {shuffledImages.Count}");
         isOnRxRayScreen = true;
+        CaptureOriginalSprite();            // clean CXR for the overview, before painting
         StartAnalysisTimer();               // new image after the pause
+        speechRecognition?.StartRecording(CurrentImageName());
         isTransitioning = false;
     }
 
@@ -871,7 +1084,11 @@ public class UIManager : MonoBehaviour
             }
 
             if (!training)       // timer just run in the normal flow
+            {
+                CaptureOriginalSprite();     // clean CXR for the overview, before painting
                 StartAnalysisTimer();
+                speechRecognition?.StartRecording(CurrentImageName());
+            }
         }
 
         isTransitioning = false;
