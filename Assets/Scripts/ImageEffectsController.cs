@@ -51,7 +51,17 @@ public class ImageEffectsController : MonoBehaviour
 
     private void Update()
     {
-        if (UIManager.Instance != null && UIManager.Instance.isOnEllipseScreen) {
+        // Distance calibration: LOCK luminance (WindowLevel) and contrast (WindowWidth).
+        // Keep the current values applied; just ignore all adjustment input so the
+        // left-click used to measure the distance doesn't change the image.
+        if (UIManager.Instance != null && UIManager.Instance.isCalibrating)
+        {
+            _wasPressed = false;   // avoid a stale "release" firing a reset afterwards
+            return;
+        }
+
+        if (UIManager.Instance != null && UIManager.Instance.isOnEllipseScreen)
+        {
             ResetAdjustments();
             return;
         }
@@ -59,7 +69,7 @@ public class ImageEffectsController : MonoBehaviour
         var keyboard = Keyboard.current;
         if (mouse == null) return;
 
-        #if !UNITY_ANDROID
+#if !UNITY_ANDROID
         if (mouse.leftButton.wasPressedThisFrame)
         {
             // Don't lock when ellipse screen is active
@@ -69,7 +79,7 @@ public class ImageEffectsController : MonoBehaviour
                 UnityEngine.Cursor.visible = false;
             }
         }
-        #endif
+#endif
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             UnityEngine.Cursor.lockState = CursorLockMode.None;
@@ -193,7 +203,7 @@ public class ImageEffectsController : MonoBehaviour
 
         //return finalColor;
 
-        // The pivot point (0.5) is neutral gray. 
+        // The pivot point (0.5) is neutral gray.
         // Values higher than 0.5 get brighter, values lower get darker.
         float pivot = 0.5f;
 
@@ -202,8 +212,8 @@ public class ImageEffectsController : MonoBehaviour
         float g = (color.g - pivot) * contrast + pivot;
         float b = (color.b - pivot) * contrast + pivot;
 
-        // HDR Safety: 
-        // We use Max(0) to prevent negative colors (which cause black artifacts), 
+        // HDR Safety:
+        // We use Max(0) to prevent negative colors (which cause black artifacts),
         // but we do NOT clamp the top so that HDR values (> 1.0) can stay bright.
         return new Color(
             Mathf.Max(0f, r),
