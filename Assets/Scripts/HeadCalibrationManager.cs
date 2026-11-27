@@ -43,7 +43,7 @@ public class HeadCalibrationManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        
+
     }
 
     private void Start()
@@ -94,8 +94,16 @@ public class HeadCalibrationManager : MonoBehaviour
                 backwardZ = currentZ;
             }
         }
- 
-        if (imageChildRX1.activeSelf && Mouse.current.leftButton.wasPressedThisFrame && UIManager.Instance.isOnEllipseScreen == false)
+
+        // Measure the distance ONLY during the distance-calibration phase (isCalibrating),
+        // so an analysis-phase left-click never resets the distance. LEFT measures and
+        // stays on the distance phase (can be re-measured); RIGHT (handled by UIManager)
+        // confirms and moves on to the analysis phase.
+        if (UIManager.Instance != null
+            && UIManager.Instance.isCalibrating
+            && imageChildRX1.activeSelf
+            && Mouse.current.leftButton.wasPressedThisFrame
+            && UIManager.Instance.isOnEllipseScreen == false)
         {
             float distance = RecordDistance();
             SaveDistanceCSV(distance);
@@ -130,7 +138,7 @@ public class HeadCalibrationManager : MonoBehaviour
         // Default target position to the parent container
         Vector3 targetImagePosition = imageRX.transform.position;
 
-        
+
         Transform imagesFolder = imageRX.transform.Find("Images");
         if (imagesFolder != null)
         {
