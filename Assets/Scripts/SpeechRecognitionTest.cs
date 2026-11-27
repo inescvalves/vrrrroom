@@ -12,8 +12,8 @@ public class SpeechRecognitionTest : MonoBehaviour
     public CSVLogger trialManager;
 
     [Header("Hugging Face")]
-    [SerializeField] private string hfApiKey = "";
-    private const string ModelUrl = "https://router.huggingface.co/hf-inference/models/openai/whisper-large-v3";
+    [SerializeField] private string hfApiKey = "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";
+    private const string ModelUrl = "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3";
 
     [Header("Recording Settings")]
     [SerializeField] private int chunkDurationSeconds = 10;
