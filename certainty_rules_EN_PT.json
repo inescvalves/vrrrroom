@@ -1,0 +1,63 @@
+{
+ "_what": "Certainty cues in English (measured against RadGraph-XL) AND Portuguese (pt-PT/pt-BR, written for this project, NOT yet validated against a corpus). X = the abnormality span, Y = another finding. First matching rule wins; longer cues first. Default when no cue fires: present.",
+ "_default": "present",
+ "rules": [
+  {
+   "status": "absent",
+   "_note": "negated enumerations",
+   "cues": [
+    "no evidence of Y or X", "no Y , Y or X", "without Y or X", "no Y or X", "no Y , X", "nor X",
+    "sem evidencia de Y ou X", "sem Y nem X", "sem Y ou X", "sem Y , X", "nao ha Y nem X", "nem X"
+   ]
+  },
+  {
+   "status": "absent",
+   "_note": "no new X",
+   "cues": [
+    "no interval appearance of X", "no newly appeared X", "no new X",
+    "sem aparecimento de X", "sem novo X", "sem novos X", "sem nova X", "sem novas X"
+   ]
+  },
+  {
+   "status": "absent",
+   "_note": "general negation",
+   "cues": [
+    "without evidence of X", "no evidence of X", "there is no X", "no acute X", "no X is seen",
+    "no X seen", "no definite X", "no significant X", "no focal X", "without X", "no X",
+    "sem evidencia de X", "nao ha evidencia de X", "nao se observa X", "nao se identifica X",
+    "nao se visualiza X", "nao se vendo X", "ausencia de X", "sem sinais de X", "sem X",
+    "nenhum X", "nenhuma X", "nao ha X", "X ausente"
+   ]
+  },
+  {
+   "status": "absent",
+   "_note": "removed / resolved",
+   "cues": [
+    "interval removal of X", "removal of X", "X has resolved", "X removed",
+    "resolucao de X", "remocao de X", "X resolvido", "X resolvida"
+   ]
+  },
+  {
+   "status": "uncertain",
+   "_note": "hedges",
+   "cues": [
+    "may be compatible with X", "may be due to X", "likely represents X", "likely reflects X",
+    "could represent X", "may represent X", "could reflect X", "may reflect X",
+    "cannot be entirely excluded", "presumably X", "possible X", "possibly X", "probable X",
+    "could be X", "may be X", "likely X",
+    "pode corresponder a X", "podera corresponder a X", "pode ser compativel com X",
+    "provavel X", "provavelmente X", "possivel X", "possivelmente X", "suspeita de X",
+    "a favor de X", "admite-se X", "eventual X", "nao se pode excluir X",
+    "nao se podendo excluir X", "nao excluindo X"
+   ]
+  },
+  {
+   "status": "uncertain",
+   "_note": "alternative / afterthought",
+   "cues": [
+    "X versus Y", "versus X", "X versus", "X if any", "worrisome for X",
+    "a diferenciar de X", "a distinguir de X"
+   ]
+  }
+ ]
+}
