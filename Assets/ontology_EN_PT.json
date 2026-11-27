@@ -1,0 +1,587 @@
+{
+ "_what": "One entry per abnormality. 'mention' are the surfaces that name it, per language; 'unmention' are the surfaces that must NOT be matched even though they contain a mention.",
+ "_languages": "en: inherited from the CheXpert phrase files. pt: written for this project, covering both pt-PT and pt-BR where they differ in spelling (fractura/fratura, artefacto/artefato, frénico/frênico) or in word (condensação/consolidação, vidro despolido/vidro fosco). NOT yet checked against a Portuguese radiology terminology source -- do that before using these for anything published.",
+ "_compat": "'mention' may still be a plain list, which is read as English. ontology_io.load_ontology(path, lang) returns the legacy shape for one language, so existing scripts change by one line.",
+ "Airway wall thickening": {
+  "definition": "thickened bronchial walls",
+  "mention": {
+   "en": [
+    "airway wall thickening",
+    "bronchial cuffing",
+    "bronchial wall thickening",
+    "peribronchial thickening"
+   ],
+   "pt": [
+    "espessamento brônquico",
+    "espessamento da parede das vias aéreas",
+    "espessamento das paredes brônquicas",
+    "espessamento parietal brônquico",
+    "espessamento peribrônquico"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Atelectasis": {
+  "definition": "collapse or incomplete expansion of lung tissue",
+  "mention": {
+   "en": [
+    "atelectasis",
+    "atelectatic",
+    "collapse"
+   ],
+   "pt": [
+    "atelectasia",
+    "atelectasias",
+    "atelectásico",
+    "colapso",
+    "colapso lobar",
+    "colapso pulmonar"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Consolidation": {
+  "definition": "alveolar air replaced by fluid or tissue, opacifying the lung",
+  "mention": {
+   "en": [
+    "consolidation",
+    "consolidative"
+   ],
+   "pt": [
+    "condensação",
+    "consolidativo",
+    "consolidação",
+    "foco de condensação",
+    "área de condensação"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Emphysema & High lung volume/emphysema": {
+  "definition": "destruction of alveolar walls, or lungs expanded beyond normal volume",
+  "mention": {
+   "en": [
+    "emphysema",
+    "high lung volumes",
+    "hyperexpansion",
+    "hyperinflated",
+    "hyperinflation",
+    "increased lung volumes"
+   ],
+   "pt": [
+    "aumento dos volumes pulmonares",
+    "enfisema",
+    "enfisematoso",
+    "hiperexpansão",
+    "hiperinsuflado",
+    "hiperinsuflados",
+    "hiperinsuflação",
+    "volumes pulmonares aumentados"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Enlarged cardiac silhouette": {
+  "definition": "the heart shadow is larger than normal",
+  "mention": {
+   "en": [
+    "cardiac contour",
+    "cardiac enlargement",
+    "cardiac shadow",
+    "cardiac silhouette",
+    "cardiac size",
+    "cardiomegaly",
+    "enlarged cardiac silhouette",
+    "enlarged heart",
+    "heart size",
+    "the heart"
+   ],
+   "pt": [
+    "aumento da silhueta cardíaca",
+    "aumento do coração",
+    "cardiomegalia",
+    "coração aumentado",
+    "dimensões do coração",
+    "silhueta cardíaca",
+    "área cardíaca",
+    "índice cardiotorácico"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Enlarged hilum": {
+  "definition": "one or both hila are larger or denser than normal",
+  "mention": {
+   "en": [
+    "enlarged hilum",
+    "hilar enlargement",
+    "hilar fullness",
+    "hilar prominence",
+    "prominent hila"
+   ],
+   "pt": [
+    "alargamento hilar",
+    "aumento hilar",
+    "espessamento hilar",
+    "hilo aumentado",
+    "hilos aumentados",
+    "hilos proeminentes",
+    "proeminência hilar"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Fibrosis & Interstitial lung disease": {
+  "definition": "scarring or chronic interstitial change in the lung parenchyma",
+  "mention": {
+   "en": [
+    "fibrosis",
+    "honeycombing",
+    "interstitial lung disease",
+    "interstitial markings",
+    "interstitial pattern",
+    "parenchymal scarring",
+    "reticular pattern",
+    "reticulation"
+   ],
+   "pt": [
+    "cicatriz parenquimatosa",
+    "doença pulmonar intersticial",
+    "faveolamento",
+    "favo de mel",
+    "fibrose",
+    "fibrótico",
+    "padrão intersticial",
+    "padrão reticular",
+    "reforço intersticial",
+    "reticulação",
+    "sequela fibrótica"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Fracture & Acute fracture": {
+  "definition": "a break in a bone, acute or old",
+  "mention": {
+   "en": [
+    "acute fracture",
+    "fracture"
+   ],
+   "pt": [
+    "fractura",
+    "fractura aguda",
+    "fracturas",
+    "fratura",
+    "fratura aguda",
+    "fraturas",
+    "traço de fratura"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Groundglass opacity": {
+  "definition": "hazy increased attenuation that does not obscure the vessels",
+  "mention": {
+   "en": [
+    "ground glass",
+    "ground glass opacity",
+    "ground-glass opacity",
+    "groundglass opacity"
+   ],
+   "pt": [
+    "atenuação em vidro despolido",
+    "opacidade em vidro despolido",
+    "opacidade em vidro fosco",
+    "vidro despolido",
+    "vidro fosco"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Hiatal hernia": {
+  "definition": "stomach herniating through the oesophageal hiatus",
+  "mention": {
+   "en": [
+    "hiatal hernia",
+    "hiatus hernia"
+   ],
+   "pt": [
+    "hérnia de hiato",
+    "hérnia do hiato",
+    "hérnia do hiato esofágico",
+    "hérnia hiatal"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Mass": {
+  "definition": "a lesion larger than 3 cm",
+  "mention": {
+   "en": [
+    "carcinoma",
+    "mass",
+    "neoplasm",
+    "tumor"
+   ],
+   "pt": [
+    "carcinoma",
+    "lesão expansiva",
+    "massa",
+    "neoplasia",
+    "tumor"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Nodule": {
+  "definition": "a rounded lesion up to 3 cm",
+  "mention": {
+   "en": [
+    "lump",
+    "nodular density",
+    "nodular opacity",
+    "nodule"
+   ],
+   "pt": [
+    "densidade nodular",
+    "imagem nodular",
+    "nodular",
+    "nódulo",
+    "nódulos",
+    "opacidade nodular"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Lung nodule or mass": {
+  "definition": "a nodule or a mass, when the report does not separate the two",
+  "mention": {
+   "en": [
+    "carcinoma",
+    "cavitary lesion",
+    "lump",
+    "lung nodule or mass",
+    "mass",
+    "neoplasm",
+    "nodular densities",
+    "nodular density",
+    "nodular opacification",
+    "nodular opacities",
+    "nodular opacity",
+    "nodule",
+    "tumor"
+   ],
+   "pt": [
+    "carcinoma",
+    "densidade nodular",
+    "imagem nodular",
+    "lesão cavitada",
+    "massa",
+    "neoplasia",
+    "nódulo",
+    "nódulo ou massa",
+    "nódulos",
+    "opacidade nodular",
+    "opacidades nodulares",
+    "tumor"
+   ]
+  },
+  "unmention": {
+   "en": [
+    "calcified nodul",
+    "massengale",
+    "massive"
+   ],
+   "pt": [
+    "granuloma calcificado",
+    "nódulo calcificado",
+    "nódulos calcificados"
+   ]
+  }
+ },
+ "Pleural abnormality": {
+  "definition": "any pleural change other than an effusion or thickening",
+  "mention": {
+   "en": [
+    "pleural abnormality",
+    "pleural calcification",
+    "pleural plaque"
+   ],
+   "pt": [
+    "alteração pleural",
+    "alterações pleurais",
+    "anomalia pleural",
+    "calcificação pleural",
+    "placa pleural",
+    "placas pleurais"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Pleural effusion": {
+  "definition": "fluid in the pleural space",
+  "mention": {
+   "en": [
+    "blunting of the costophrenic angle",
+    "effusion",
+    "fluid layering",
+    "pleural effusion",
+    "pleural fluid"
+   ],
+   "pt": [
+    "apagamento do ângulo costofrénico",
+    "derrame",
+    "derrame pleural",
+    "líquido no espaço pleural",
+    "líquido pleural",
+    "obliteração do seio costofrénico",
+    "obliteração do seio costofrênico",
+    "velamento do seio costofrénico",
+    "velamento do seio costofrênico"
+   ]
+  },
+  "unmention": {
+   "en": [
+    "pericardial effusion"
+   ],
+   "pt": [
+    "derrame pericárdico"
+   ]
+  }
+ },
+ "Pleural thickening": {
+  "definition": "thickened pleura, without fluid",
+  "mention": {
+   "en": [
+    "fibrothorax",
+    "pleural scar",
+    "pleural thickening",
+    "pleuro-parenchymal scar"
+   ],
+   "pt": [
+    "cicatriz pleural",
+    "espessamento pleural",
+    "fibrotórax",
+    "paquipleurite",
+    "sequela pleural"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Pneumothorax": {
+  "definition": "air in the pleural space",
+  "mention": {
+   "en": [
+    "pneumothoraces",
+    "pneumothorax"
+   ],
+   "pt": [
+    "câmara de pneumotórax",
+    "pneumotóraces",
+    "pneumotórax"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Pulmonary edema": {
+  "definition": "fluid in the lung interstitium or alveoli",
+  "mention": {
+   "en": [
+    "chf",
+    "edema",
+    "heart failure",
+    "indistinctness",
+    "pulmonary congestion",
+    "pulmonary edema",
+    "vascular congestion",
+    "vascular prominence"
+   ],
+   "pt": [
+    "congestão pulmonar",
+    "congestão vascular",
+    "congestão venosa pulmonar",
+    "edema",
+    "edema pulmonar",
+    "insuficiência cardíaca",
+    "insuficiência cardíaca congestiva",
+    "redistribuição vascular"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Quality issue": {
+  "definition": "the image itself limits interpretation: positioning, penetration, motion",
+  "mention": {
+   "en": [
+    "limited study",
+    "low lung volumes",
+    "motion artifact",
+    "overpenetrated",
+    "poor inspiration",
+    "quality issue",
+    "rotated",
+    "suboptimal",
+    "technically limited",
+    "underpenetrated"
+   ],
+   "pt": [
+    "artefacto de movimento",
+    "artefato de movimento",
+    "estudo limitado",
+    "exame tecnicamente limitado",
+    "inspiração deficiente",
+    "inspiração incompleta",
+    "má inspiração",
+    "qualidade subóptima",
+    "qualidade subótima",
+    "rodado",
+    "rotação",
+    "sobrepenetrado",
+    "subpenetrado",
+    "tecnicamente limitado",
+    "volumes pulmonares baixos"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Support devices": {
+  "definition": "any tube, line, catheter, lead or implanted hardware",
+  "mention": {
+   "en": [
+    "apparatus",
+    "arthroplasty",
+    "cannula",
+    "catheter",
+    "coil",
+    "defib",
+    "device",
+    "drain",
+    "equipment",
+    "hardware",
+    "icd",
+    "line",
+    "lines",
+    "marker",
+    "mediport",
+    "pacemaker",
+    "pacer",
+    "picc",
+    "plate",
+    "screw",
+    "support",
+    "support devices",
+    "tube",
+    "valve"
+   ],
+   "pt": [
+    "CDI",
+    "PICC",
+    "acesso venoso central",
+    "cardiodesfibrilhador",
+    "cateter",
+    "cateter venoso central",
+    "clipes",
+    "cânula",
+    "dreno",
+    "dreno torácico",
+    "eletrodo",
+    "elétrodo",
+    "elétrodos",
+    "linha",
+    "material de osteossíntese",
+    "pacemaker",
+    "prótese",
+    "sonda",
+    "sonda nasogástrica",
+    "tubo",
+    "tubo endotraqueal"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ },
+ "Wide mediastinum & Abnormal mediastinal contour": {
+  "definition": "the mediastinum is widened or its contour is abnormal",
+  "mention": {
+   "en": [
+    "abnormal mediastinal contour",
+    "cardiac silhouette and vascularity",
+    "cardiomediastinum",
+    "contour",
+    "mediastinal configuration",
+    "mediastinal silhouette",
+    "mediastinum",
+    "pericardial silhouette",
+    "wide mediastinum",
+    "widened mediastinum"
+   ],
+   "pt": [
+    "alargamento do mediastino",
+    "cardiomediastínico",
+    "configuração mediastínica",
+    "contorno mediastínico",
+    "mediastino",
+    "mediastino alargado",
+    "silhueta cardiomediastínica",
+    "silhueta mediastínica"
+   ]
+  },
+  "unmention": {
+   "en": [],
+   "pt": []
+  }
+ }
+}
