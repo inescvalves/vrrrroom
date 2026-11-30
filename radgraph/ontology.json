@@ -1,0 +1,267 @@
+{
+ "Airway wall thickening": {
+  "definition": "thickened bronchial walls",
+  "mention": [
+   "airway wall thickening",
+   "bronchial cuffing",
+   "bronchial wall thickening",
+   "peribronchial thickening"
+  ],
+  "unmention": []
+ },
+ "Atelectasis": {
+  "definition": "collapse or incomplete expansion of lung tissue",
+  "mention": [
+   "atelectasis",
+   "atelectatic",
+   "collapse"
+  ],
+  "unmention": []
+ },
+ "Consolidation": {
+  "definition": "alveolar air replaced by fluid or tissue, opacifying the lung",
+  "mention": [
+   "consolidation",
+   "consolidative"
+  ],
+  "unmention": []
+ },
+ "Emphysema & High lung volume/emphysema": {
+  "definition": "destruction of alveolar walls, or lungs expanded beyond normal volume",
+  "mention": [
+   "emphysema",
+   "high lung volumes",
+   "hyperexpansion",
+   "hyperinflated",
+   "hyperinflation",
+   "increased lung volumes"
+  ],
+  "unmention": []
+ },
+ "Enlarged cardiac silhouette": {
+  "definition": "the heart shadow is larger than normal",
+  "mention": [
+   "cardiac contour",
+   "cardiac enlargement",
+   "cardiac shadow",
+   "cardiac silhouette",
+   "cardiac size",
+   "cardiomegaly",
+   "enlarged cardiac silhouette",
+   "enlarged heart",
+   "heart size",
+   "the heart"
+  ],
+  "unmention": []
+ },
+ "Enlarged hilum": {
+  "definition": "one or both hila are larger or denser than normal",
+  "mention": [
+   "enlarged hilum",
+   "hilar enlargement",
+   "hilar fullness",
+   "hilar prominence",
+   "prominent hila"
+  ],
+  "unmention": []
+ },
+ "Fibrosis & Interstitial lung disease": {
+  "definition": "scarring or chronic interstitial change in the lung parenchyma",
+  "mention": [
+   "fibrosis",
+   "honeycombing",
+   "interstitial lung disease",
+   "interstitial markings",
+   "interstitial pattern",
+   "parenchymal scarring",
+   "reticular pattern",
+   "reticulation"
+  ],
+  "unmention": []
+ },
+ "Fracture & Acute fracture": {
+  "definition": "a break in a bone, acute or old",
+  "mention": [
+   "acute fracture",
+   "fracture"
+  ],
+  "unmention": []
+ },
+ "Groundglass opacity": {
+  "definition": "hazy increased attenuation that does not obscure the vessels",
+  "mention": [
+   "ground glass",
+   "ground glass opacity",
+   "ground-glass opacity",
+   "groundglass opacity"
+  ],
+  "unmention": []
+ },
+ "Hiatal hernia": {
+  "definition": "stomach herniating through the oesophageal hiatus",
+  "mention": [
+   "hiatal hernia",
+   "hiatus hernia"
+  ],
+  "unmention": []
+ },
+ "Mass": {
+  "definition": "a lesion larger than 3 cm",
+  "mention": [
+   "carcinoma",
+   "mass",
+   "neoplasm",
+   "tumor"
+  ],
+  "unmention": []
+ },
+ "Nodule": {
+  "definition": "a rounded lesion up to 3 cm",
+  "mention": [
+   "lump",
+   "nodular density",
+   "nodular opacity",
+   "nodule"
+  ],
+  "unmention": []
+ },
+ "Lung nodule or mass": {
+  "definition": "a nodule or a mass, when the report does not separate the two",
+  "mention": [
+   "carcinoma",
+   "cavitary lesion",
+   "lump",
+   "lung nodule or mass",
+   "mass",
+   "neoplasm",
+   "nodular densities",
+   "nodular density",
+   "nodular opacification",
+   "nodular opacities",
+   "nodular opacity",
+   "nodule",
+   "tumor"
+  ],
+  "unmention": [
+   "calcified nodul",
+   "massengale",
+   "massive"
+  ]
+ },
+ "Pleural abnormality": {
+  "definition": "any pleural change other than an effusion or thickening",
+  "mention": [
+   "pleural abnormality",
+   "pleural calcification",
+   "pleural plaque"
+  ],
+  "unmention": []
+ },
+ "Pleural effusion": {
+  "definition": "fluid in the pleural space",
+  "mention": [
+   "blunting of the costophrenic angle",
+   "effusion",
+   "fluid layering",
+   "pleural effusion",
+   "pleural fluid"
+  ],
+  "unmention": [
+   "pericardial effusion"
+  ]
+ },
+ "Pleural thickening": {
+  "definition": "thickened pleura, without fluid",
+  "mention": [
+   "fibrothorax",
+   "pleural scar",
+   "pleural thickening",
+   "pleuro-parenchymal scar"
+  ],
+  "unmention": []
+ },
+ "Pneumothorax": {
+  "definition": "air in the pleural space",
+  "mention": [
+   "pneumothoraces",
+   "pneumothorax"
+  ],
+  "unmention": []
+ },
+ "Pulmonary edema": {
+  "definition": "fluid in the lung interstitium or alveoli",
+  "mention": [
+   "chf",
+   "edema",
+   "heart failure",
+   "indistinctness",
+   "pulmonary congestion",
+   "pulmonary edema",
+   "vascular congestion",
+   "vascular prominence"
+  ],
+  "unmention": []
+ },
+ "Quality issue": {
+  "definition": "the image itself limits interpretation: positioning, penetration, motion",
+  "mention": [
+   "limited study",
+   "low lung volumes",
+   "motion artifact",
+   "overpenetrated",
+   "poor inspiration",
+   "quality issue",
+   "rotated",
+   "suboptimal",
+   "technically limited",
+   "underpenetrated"
+  ],
+  "unmention": []
+ },
+ "Support devices": {
+  "definition": "any tube, line, catheter, lead or implanted hardware",
+  "mention": [
+   "apparatus",
+   "arthroplasty",
+   "cannula",
+   "catheter",
+   "coil",
+   "defib",
+   "device",
+   "drain",
+   "equipment",
+   "hardware",
+   "icd",
+   "line",
+   "lines",
+   "marker",
+   "mediport",
+   "pacemaker",
+   "pacer",
+   "picc",
+   "plate",
+   "screw",
+   "support",
+   "support devices",
+   "tube",
+   "valve"
+  ],
+  "unmention": []
+ },
+ "Wide mediastinum & Abnormal mediastinal contour": {
+  "definition": "the mediastinum is widened or its contour is abnormal",
+  "mention": [
+   "abnormal mediastinal contour",
+   "cardiac silhouette and vascularity",
+   "cardiomediastinum",
+   "contour",
+   "mediastinal configuration",
+   "mediastinal silhouette",
+   "mediastinum",
+   "pericardial silhouette",
+   "wide mediastinum",
+   "widened mediastinum"
+  ],
+  "unmention": []
+ }
+}
