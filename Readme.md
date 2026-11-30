@@ -14,6 +14,7 @@ VRRRRoom is a Unity application for VR headsets with eye tracking. Radiologists 
 - [Getting started (Unity app)](#getting-started-unity-app)
 - [Controls](#controls)
 - [Data recorded by the app](#data-recorded-by-the-app)
+- [Overview phase (in-headset review)](#overview-phase-in-headset-review)
 - [Analysis pipeline (Python)](#analysis-pipeline-python)
 - [Annotation labels](#annotation-labels)
 - [Reference files](#reference-files)
@@ -29,7 +30,8 @@ Each participant goes through these steps:
 2. **Eye‑tracking calibration.** Targets move across the image area. The offset between measured gaze and each target is recorded and later used to correct the gaze data.
 3. **Analysis phase (per image).** A CXR is shown and the participant reads it freely. They can change brightness and contrast and dictate findings aloud. Gaze, head pose, zoom and window level/width are logged continuously, and audio is recorded. By default this phase ends after **120 s**, or earlier if the participant ends it.
 4. **Annotation phase (per image).** The participant picks a label from the legend and paints over each abnormality. When the image is done, the strokes are saved and ellipses are fitted to them automatically.
-5. Images are shown in random order, with a pause every *N* images (`imagesBetweenPause`, default 3).
+5. **Overview phase (per image, optional).** After annotating, the app shows the system's automatic lesion detection for that image, one lesion at a time, so the reader can review it and give feedback. For each lesion it shows the **REFLACX label**, the detection **certainty**, the **spoken mention**, a **gaze fixation heatmap** over the CXR and the **transcription** for a short window around when the lesion was named (`intervalPaddingSeconds`, default 1.5 s each side). The reader moves through the lesions with right/left clicks (right on the last one goes to the next image); if nothing was detected, a "No lesions detected" message is shown. The audio of this phase and the fixation coordinates are saved (see `OverviewResults/`). The whole phase can be turned off with `UIManager.showLesionOverview`; when off, nothing is shown or exported for it. See [Overview phase](#overview-phase-in-headset-review).
+6. Images are shown in random order, with a pause every *N* images (`imagesBetweenPause`, default 3).
 
 There are two scenes:
 
@@ -89,6 +91,8 @@ Both scenes are in the build settings. `VRRRRoom.unity`, `VRRRRoom Training (Han
 | `EllipseEstimator.cs` | Splits strokes and fits an ellipse to each one when a painting is saved |
 | `GazeHeatmap.cs` | Live gaze heatmap that fades over time, shown on the active CXR |
 | `SpeechRecognitionTest.cs` | Records dictation during the analysis phase and transcribes it with Whisper (Hugging Face Inference API) |
+| `LesionOverviewPanel.cs` | Overview phase: reads the detected lesions, shows one per screen (REFLACX label, certainty, mention, heatmap, transcription) and exports the fixation + detection results |
+| `IntervalHeatmapRenderer.cs` | Builds the per‑interval gaze heatmap (I‑DT fixations, REFLACX‑style) shown in the overview, and exposes the fixations for export |
 
 ---
 
@@ -157,6 +161,8 @@ When running in the Editor, files are written to folders next to `Assets/`. On t
 | `CalibrationData/` | `{userID}_eyecalibration.csv` | Target positions vs. measured gaze, and the offset between them |
 | `CalibrationData/` | `{userID}_distance.csv` | Measured viewing distance |
 | `AudioRecording/` | `User{userID}_{timestamp}.wav` / `.txt` | Dictation audio and its Whisper transcript |
+| `OverviewResults/` | `{userID}_overview.csv` | Overview phase: one row per **fixation** used in each lesion's heatmap, with the detection info — `UserID, ImageName, LesionLabel, Certainty, Mention, LesionSessionTime, IntervalStart, IntervalEnd, FixationIndex, FixationX, FixationY, FixationDuration, FixationStart, FixationEnd, Samples` |
+| `OverviewResults/` | `User{userID}_{image}_{timestamp}_overview.wav` | Audio recorded during the overview phase of each image |
 
 These folders are listed in `.gitignore` so that participant data is not committed by accident.
 
@@ -176,6 +182,34 @@ Rows are written only while an image is shown, the study is not paused, and the 
 | `EyeGazeX/Y (corrected)` | The same, after the eye‑calibration offset is applied |
 
 > Column names in the header have leading spaces. All the Python scripts strip them when reading the file.
+
+---
+
+## Overview phase (in-headset review)
+
+The overview phase brings part of the Python analysis **inside the headset**: right after annotating an image, the reader sees what the automatic pipeline detected and can review it against where they looked. It is driven by `LesionOverviewPanel.cs` and `IntervalHeatmapRenderer.cs`.
+
+**What it shows (one lesion per screen):**
+
+- **Lesion name** — always a canonical **REFLACX label** (English). The detection already writes the label; the panel can also map any EN/PT surface to the canonical label with `ontology_EN_PT.json` (assign it to the panel's **Ontology Json** field).
+- **Certainty** and the **spoken mention** (the words used, kept in their original language).
+- **Fixation heatmap** over the (unpainted) CXR, built for the window `[t − pad, t + pad]` around the moment the lesion was named (`intervalPaddingSeconds`). Fixations are detected with **I‑DT**, the same method as `generate_fixations.py`, and each blob is weighted by dwell time. Colours use the `medical_gaze` map.
+- **Transcription** for the same window.
+- A counter (`i / n`) and, if nothing was detected, a **"No lesions detected"** message.
+
+**Inputs.** The panel reads the detector output (`{userID}_lesion_mentions.csv`) and the gaze log (`{userID}_*_gaze.csv`, the `EyeGaze… (normalized)` columns, already in image coordinates). The lesion `session_time` anchors the interval, on the same clock as the gaze `SessionTime`.
+
+**Controls.** **Right click** = next lesion (right on the last one continues to the next image); **left click** = previous lesion.
+
+**Outputs.** See `OverviewResults/` above: a CSV of the fixations used in each lesion's heatmap plus the detection info, and a `.wav` of the reader's feedback during the phase. Both are named with the `userID`.
+
+**Configuration (`LesionOverviewPanel` / `UIManager`).**
+
+- `UIManager.showLesionOverview` — turn the whole phase on/off. When off, the flow goes straight from annotation to the next image and **nothing** is exported for the overview.
+- `intervalPaddingSeconds` — half‑window (s) for both heatmap and transcription.
+- `IntervalHeatmapRenderer`: `useFixations` (I‑DT vs raw gaze density), `dispThresholdDeg`, `degPerFrame`, `minFixationMs`, `maxBlinkMs`, `useCorrectedGaze` (use the calibration‑corrected gaze columns).
+
+> The in‑headset heatmap is a live, per‑interval analogue of `heatmapsAndEllipsesFixations.py`; the offline Python scripts remain the source of truth for the full analysis.
 
 ---
 
@@ -298,3 +332,7 @@ This work was developed within the project XAVIER – eXplainable Artificial int
 The data formats and analysis methods follow **REFLACX**:
 
 > Bigolin Lanfredi, R., Zhang, M., Auffermann, W. F., et al. *REFLACX, a dataset of reports and eye‑tracking data for localization of abnormalities in chest x‑rays.* Scientific Data 9, 350 (2022). https://doi.org/10.1038/s41597-022-01441-z
+
+If you use this work, please also cite:
+
+> Alves, I., Neves, J., Zorzal, E., Moreira, C., Jorge, J. *Capturing Eye Movements for Chest X‑Ray Reading in Virtual Reality.* 2026 IEEE International Symposium on Mixed and Augmented Reality Adjunct (ISMAR‑Adjunct), 2026.
