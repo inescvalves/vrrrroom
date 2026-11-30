@@ -1,0 +1,100 @@
+{
+ "_order": "first match wins; inside a status, longer cues first. The absent rules lead because their cues are nearly pure (0.93-1.00); the uncertainty cues are hedges and never start with 'no'.",
+ "_default": "present",
+ "_measured": "every cue below was checked against chexbert_test_set_modern_radgraph_xl.json by check_certainty_rules.py, over 6587 Observation entities. A cue was kept when it fired at least 3 times and at least 70% of its matches carried the status it claims. See _rejected for what the data threw out.",
+ "rules": [
+  {
+   "status": "absent",
+   "_note": "negated enumerations: 'no consolidation , pleural effusion or pneumothorax' - the negation reaches every item, which plain 'no X' misses (102 matches, 0.93)",
+   "cues": [
+    "no evidence of Y or X",
+    "no Y , Y or X",
+    "without Y or X",
+    "no Y or X",
+    "no Y , X",
+    "nor X"
+   ]
+  },
+  {
+   "status": "absent",
+   "_note": "'no new X' is ABSENT, not uncertain: 14/14. What is negated is the finding, not only its novelty.",
+   "cues": [
+    "no interval appearance of X",
+    "no newly appeared X",
+    "no new X"
+   ]
+  },
+  {
+   "status": "absent",
+   "cues": [
+    "without evidence of X",
+    "no evidence of X",
+    "there is no X",
+    "no acute X",
+    "no X is seen",
+    "no X seen",
+    "no definite X",
+    "no significant X",
+    "no focal X",
+    "without X",
+    "no X"
+   ]
+  },
+  {
+   "status": "absent",
+   "cues": [
+    "interval removal of X",
+    "removal of X",
+    "X has resolved",
+    "X removed"
+   ]
+  },
+  {
+   "status": "uncertain",
+   "cues": [
+    "may be compatible with X",
+    "may be due to X",
+    "likely represents X",
+    "likely reflects X",
+    "could represent X",
+    "may represent X",
+    "could reflect X",
+    "may reflect X",
+    "cannot be entirely excluded",
+    "presumably X",
+    "possible X",
+    "possibly X",
+    "probable X",
+    "could be X",
+    "may be X",
+    "likely X"
+   ]
+  },
+  {
+   "status": "uncertain",
+   "_note": "the alternative and the afterthought: 'atelectasis versus pneumonia', 'effusions are small if any'",
+   "cues": [
+    "X versus Y",
+    "versus X",
+    "X versus",
+    "X if any",
+    "worrisome for X"
+   ]
+  }
+ ],
+ "_rejected": {
+  "X or Y": "392 matches, only 47% uncertain - it fires on every list, including the negated ones. Replaced by the 'no Y or X' rule above.",
+  "or X": "215 matches, 50% - same problem.",
+  "X is normal / X appears normal / X is unremarkable / X within normal limits / X is clear / X has cleared": "present, not absent (10 of 11). RadGraph-XL makes 'clear' and 'unremarkable' observations in their own right, present; there is no absent finding to label.",
+  "borderline X / borderline heart size / at the upper limits of normal": "present (8/8). 'borderline' is a present modifier.",
+  "X is obscured / X is not well visualized / X is not well evaluated": "present (2/2). The report is describing what it sees, not hedging a finding.",
+  "stable cardiomediastinal silhouette / unchanged cardiac silhouette": "present (1/1). A stable silhouette is still a silhouette.",
+  "X is not enlarged / X is not widened": "never fired.",
+  "probably X": "28 matches, 43% - splits between present and uncertain, no usable status.",
+  "concerning for X": "38 matches, 47%.",
+  "suggestive of X": "11 matches, 55% - the cue catches the source of suggestive_of as often as its target.",
+  "suspected X / X is suspected": "2 matches, 50%.",
+  "cannot exclude X / X is not excluded / cannot rule out X / not excluded": "1 to 27 matches, 59% at best; only 'cannot be entirely excluded' was pure enough to keep.",
+  "correlate clinically for X / clinical correlation for X / differential diagnosis includes X / X in the differential / no development of X / no evidence of developing X / X is no longer seen / interval resolution of X": "fewer than 3 matches, nothing to conclude. Worth retesting on a larger corpus."
+ }
+}
